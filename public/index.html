@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌡️ Dashboard IoT Sensor - Neon Green</title>
+  <style>
+   body {
+  background: #0d0d0d;
+  color: #ccff00;
+}
+
+h1 {
+  color: #39ff14;
+  text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14;
+}
+
+
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #1a1a1a;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.4);
+    }
+
+    .data-box {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: #121212;
+      padding: 15px 25px;
+      border-radius: 10px;
+      text-align: center;
+      flex: 1;
+      margin: 0 10px;
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.6);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #39ff14;
+      text-shadow: 0 0 10px #39ff14;
+    }
+
+    .card p {
+      margin-top: 5px;
+      color: #aaffaa;
+      font-weight: 500;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+      color: #ccffcc;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #39ff14;
+      text-align: center;
+    }
+
+    th {
+      background: #39ff14;
+      color: #000;
+      text-shadow: none;
+    }
+
+    tr:hover {
+      background: rgba(57, 255, 20, 0.1);
+    }
+
+    button {
+      background: #39ff14;
+      color: #000;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: block;
+      margin: 25px auto 10px;
+      font-weight: bold;
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.6);
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      background: #66ff66;
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.9);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <h1>🌡️ Dashboard IoT Sensor</h1>
+
+  <div class="container">
+    <div class="data-box">
+      <div class="card">
+        <h2 id="suhumax">-</h2>
+        <p>Suhu Maksimum (°C)</p>
+      </div>
+      <div class="card">
+        <h2 id="suhumin">-</h2>
+        <p>Suhu Minimum (°C)</p>
+      </div>
+      <div class="card">
+        <h2 id="suhrata">-</h2>
+        <p>Suhu Rata-rata (°C)</p>
+      </div>
+    </div>
+
+    <button onclick="loadData()">🔄 Refresh Data</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Suhu (°C)</th>
+          <th>Kelembapan (%)</th>
+          <th>Kecerahan (Lux)</th>
+          <th>Waktu</th>
+        </tr>
+      </thead>
+      <tbody id="data-table"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadData() {
+      try {
+        const res = await fetch("/data");
+        const data = await res.json();
+
+        document.getElementById("suhumax").innerText = data.suhumax ?? "-";
+        document.getElementById("suhumin").innerText = data.suhumin ?? "-";
+        document.getElementById("suhrata").innerText = data.suhrata ?? "-";
+
+        const tbody = document.getElementById("data-table");
+        tbody.innerHTML = "";
+
+        if (data.semua_data?.length) {
+          data.semua_data.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${row.idx}</td>
+              <td>${row.suhun}</td>
+              <td>${row.humid}</td>
+              <td>${row.kecerahan}</td>
+              <td>${new Date(row.timestamp).toLocaleString()}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } else {
+          tbody.innerHTML = `<tr><td colspan="5">Tidak ada data</td></tr>`;
+        }
+      } catch (err) {
+        console.error("Gagal mengambil data:", err);
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
